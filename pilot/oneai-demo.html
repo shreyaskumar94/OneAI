@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OneAI — Cooperative Bank AI Platform Demo</title>
+<style>
+:root {
+  --navy: #0f2d5a;
+  --navy-light: #1a4080;
+  --gold: #c8971a;
+  --gold-light: #f0b429;
+  --bg: #f4f6fa;
+  --surface: #ffffff;
+  --border: #e2e8f0;
+  --text: #1a202c;
+  --text-muted: #64748b;
+  --green: #16a34a;
+  --red: #dc2626;
+  --amber: #d97706;
+  --blue: #2563eb;
+  --sidebar-w: 220px;
+  --header-h: 60px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ─── Login Screen ─────────────────────────────────────────── */
+#login-screen {
+  position: fixed; inset: 0;
+  background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 60%, #1e3a5f 100%);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 1000;
+}
+.login-card {
+  background: #fff; border-radius: 16px; padding: 40px;
+  width: 400px; box-shadow: 0 25px 60px rgba(0,0,0,0.4);
+  text-align: center;
+}
+.login-bank-logo {
+  width: 60px; height: 60px; background: var(--navy);
+  border-radius: 12px; display: inline-flex;
+  align-items: center; justify-content: center; margin-bottom: 16px;
+  font-size: 28px;
+}
+.login-bank-name { font-size: 20px; font-weight: 700; color: var(--navy); }
+.login-sub { font-size: 12px; color: var(--text-muted); margin-bottom: 28px; }
+.login-divider {
+  text-align: left; font-size: 11px; font-weight: 600;
+  color: var(--text-muted); text-transform: uppercase; letter-spacing: .5px;
+  margin-bottom: 16px;
+}
+.login-input {
+  width: 100%; padding: 10px 14px; border: 1.5px solid var(--border);
+  border-radius: 8px; font-size: 14px; margin-bottom: 12px; outline: none;
+  transition: border-color .15s;
+}
+.login-input:focus { border-color: var(--navy); }
+.login-btn {
+  width: 100%; padding: 12px; background: var(--navy);
+  color: #fff; border: none; border-radius: 8px; font-size: 15px;
+  font-weight: 600; cursor: pointer; transition: background .15s;
+}
+.login-btn:hover { background: var(--navy-light); }
+.login-note { font-size: 11px; color: var(--text-muted); margin-top: 16px; }
+.login-badge {
+  display: inline-block; padding: 4px 10px; background: #f0f9ff;
+  border: 1px solid #bae6fd; border-radius: 20px; font-size: 11px;
+  color: #0369a1; margin-top: 20px;
+}
+
+/* ─── App Shell ────────────────────────────────────────────── */
+#app { display: none; flex-direction: column; height: 100vh; }
+#app.visible { display: flex; }
+
+/* Header */
+.header {
+  height: var(--header-h); background: var(--navy); color: #fff;
+  display: flex; align-items: center; padding: 0 20px;
+  gap: 16px; flex-shrink: 0; z-index: 100;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+}
+.header-logo {
+  font-size: 18px; font-weight: 800; letter-spacing: -0.5px;
+  display: flex; align-items: center; gap: 8px;
+}
+.header-logo span { color: var(--gold-light); }
+.header-bank {
+  font-size: 13px; color: rgba(255,255,255,0.6);
+  border-left: 1px solid rgba(255,255,255,0.2); padding-left: 16px;
+}
+.header-bank strong { color: rgba(255,255,255,0.9); }
+.header-spacer { flex: 1; }
+.header-user {
+  display: flex; align-items: center; gap: 10px; font-size: 13px;
+}
+.avatar {
+  width: 32px; height: 32px; background: var(--gold);
+  border-radius: 50%; display: flex; align-items: center;
+  justify-content: center; font-weight: 700; font-size: 13px; color: var(--navy);
+}
+.header-badge {
+  background: #dc2626; color: #fff; font-size: 10px; font-weight: 700;
+  padding: 2px 6px; border-radius: 10px; margin-left: 4px;
+}
+
+/* Body */
+.app-body { display: flex; flex: 1; overflow: hidden; }
+
+/* Sidebar */
+.sidebar {
+  width: var(--sidebar-w); background: var(--navy); color: #fff;
+  display: flex; flex-direction: column; flex-shrink: 0;
+  border-right: 1px solid rgba(255,255,255,0.08);
+}
+.sidebar-section { padding: 12px 0; }
+.sidebar-label {
+  font-size: 10px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: .8px; color: rgba(255,255,255,0.35);
+  padding: 0 16px 8px;
+}
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 16px; font-size: 13px; color: rgba(255,255,255,0.7);
+  cursor: pointer; transition: all .15s; border-radius: 0;
+  position: relative;
+}
+.nav-item:hover { background: rgba(255,255,255,0.07); color: #fff; }
+.nav-item.active {
+  background: rgba(200,151,26,0.15); color: var(--gold-light);
+  border-right: 3px solid var(--gold-light);
+}
+.nav-item .icon { width: 18px; text-align: center; font-size: 15px; }
+.nav-badge {
+  margin-left: auto; background: #dc2626; color: #fff;
+  font-size: 9px; font-weight: 700; padding: 2px 5px; border-radius: 8px;
+}
+.nav-badge.amber { background: var(--amber); }
+.sidebar-footer {
+  margin-top: auto; padding: 16px;
+  border-top: 1px solid rgba(255,255,255,0.08);
+  font-size: 11px; color: rgba(255,255,255,0.4);
+}
+
+/* Main content */
+.main { flex: 1; overflow-y: auto; padding: 24px; }
+
+/* ─── Page: Dashboard ──────────────────────────────────────── */
+.page { display: none; }
+.page.active { display: block; }
+
+.page-title {
+  font-size: 20px; font-weight: 700; margin-bottom: 4px; color: var(--navy);
+}
+.page-sub { font-size: 13px; color: var(--text-muted); margin-bottom: 24px; }
+
+.stats-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;
+  margin-bottom: 24px;
+}
+.stat-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 12px; padding: 20px;
+}
+.stat-label { font-size: 12px; color: var(--text-muted); font-weight: 500; }
+.stat-value { font-size: 28px; font-weight: 800; color: var(--navy); margin: 4px 0; }
+.stat-delta { font-size: 12px; }
+.stat-delta.up { color: var(--green); }
+.stat-delta.down { color: var(--red); }
+.stat-icon {
+  float: right; font-size: 24px; margin-top: -4px;
+  opacity: .15;
+}
+
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 12px; padding: 20px;
+}
+.card-title {
+  font-size: 13px; font-weight: 700; color: var(--navy);
+  margin-bottom: 16px; display: flex; align-items: center; gap: 8px;
+}
+
+.alert-item {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 10px 0; border-bottom: 1px solid var(--border);
+}
+.alert-item:last-child { border-bottom: none; }
+.alert-dot {
+  width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; margin-top: 5px;
+}
+.alert-dot.red { background: var(--red); }
+.alert-dot.amber { background: var(--amber); }
+.alert-dot.blue { background: var(--blue); }
+.alert-text { font-size: 13px; }
+.alert-time { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+.quick-action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.quick-action {
+  padding: 14px; border: 1.5px solid var(--border); border-radius: 10px;
+  cursor: pointer; text-align: center; transition: all .15s;
+}
+.quick-action:hover { border-color: var(--navy); background: #f8fafd; }
+.quick-action .qa-icon { font-size: 22px; margin-bottom: 6px; }
+.quick-action .qa-label { font-size: 12px; font-weight: 600; color: var(--navy); }
+
+/* ─── Page: Chat (RM AI / Compliance / Fraud) ───────────────── */
+.chat-layout { display: flex; gap: 20px; height: calc(100vh - var(--header-h) - 48px - 60px); }
+.chat-sidebar { width: 260px; flex-shrink: 0; }
+.chat-main { flex: 1; display: flex; flex-direction: column; }
+.chat-window {
+  flex: 1; background: var(--surface); border: 1px solid var(--border);
+  border-radius: 12px; display: flex; flex-direction: column; overflow: hidden;
+}
+.chat-header {
+  padding: 14px 18px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 12px;
+}
+.agent-avatar {
+  width: 36px; height: 36px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; flex-shrink: 0;
+}
+.agent-avatar.rm { background: #dbeafe; }
+.agent-avatar.compliance { background: #d1fae5; }
+.agent-avatar.fraud { background: #fee2e2; }
+.agent-name { font-size: 14px; font-weight: 700; }
+.agent-status {
+  font-size: 11px; color: var(--green);
+  display: flex; align-items: center; gap: 4px;
+}
+.status-dot { width: 6px; height: 6px; background: var(--green); border-radius: 50%; }
+
+.messages {
+  flex: 1; overflow-y: auto; padding: 20px;
+  display: flex; flex-direction: column; gap: 16px;
+}
+
+.msg { display: flex; gap: 10px; max-width: 85%; }
+.msg.user { align-self: flex-end; flex-direction: row-reverse; }
+.msg-avatar {
+  width: 30px; height: 30px; border-radius: 8px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; font-size: 13px;
+}
+.msg-avatar.ai { background: var(--navy); color: #fff; }
+.msg-avatar.user { background: var(--gold); color: var(--navy); font-weight: 700; }
+.msg-body { }
+.msg-bubble {
+  padding: 10px 14px; border-radius: 12px; font-size: 13.5px; line-height: 1.55;
+}
+.msg.ai .msg-bubble { background: #f1f5f9; color: var(--text); border-bottom-left-radius: 4px; }
+.msg.user .msg-bubble { background: var(--navy); color: #fff; border-bottom-right-radius: 4px; }
+.msg-time { font-size: 10px; color: var(--text-muted); margin-top: 4px; }
+.msg.user .msg-time { text-align: right; }
+
+.tool-call {
+  margin-top: 8px; padding: 8px 12px;
+  background: #f8faff; border: 1px solid #c7d7f5; border-radius: 8px;
+  font-size: 12px;
+}
+.tool-call-header { font-weight: 600; color: var(--blue); margin-bottom: 4px; display: flex; align-items: center; gap: 6px; }
+.tool-call-body { color: var(--text-muted); font-family: monospace; font-size: 11px; line-height: 1.4; }
+.tool-result {
+  margin-top: 6px; padding: 8px 12px;
+  background: #f0fdf4; border: 1px solid #86efac; border-radius: 8px;
+  font-size: 12px;
+}
+.tool-result-header { font-weight: 600; color: var(--green); margin-bottom: 4px; }
+.tool-result-body { color: var(--text); font-family: monospace; font-size: 11px; line-height: 1.4; }
+
+.thinking {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 14px; background: #f1f5f9; border-radius: 12px; width: fit-content;
+}
+.thinking-dots { display: flex; gap: 4px; }
+.thinking-dot {
+  width: 6px; height: 6px; background: var(--text-muted); border-radius: 50%;
+  animation: think .9s infinite;
+}
+.thinking-dot:nth-child(2) { animation-delay: .15s; }
+.thinking-dot:nth-child(3) { animation-delay: .3s; }
+@keyframes think { 0%,60%,100%{transform:scale(1);opacity:.4} 30%{transform:scale(1.3);opacity:1} }
+
+.thinking-label { font-size: 12px; color: var(--text-muted); }
+
+.chat-input-area {
+  padding: 14px 18px; border-top: 1px solid var(--border);
+  display: flex; gap: 10px; align-items: flex-end;
+}
+.chat-input {
+  flex: 1; resize: none; border: 1.5px solid var(--border);
+  border-radius: 10px; padding: 10px 14px; font-size: 13.5px;
+  font-family: inherit; outline: none; max-height: 100px;
+  transition: border-color .15s;
+}
+.chat-input:focus { border-color: var(--navy); }
+.send-btn {
+  padding: 10px 18px; background: var(--navy); color: #fff;
+  border: none; border-radius: 10px; font-size: 13px; font-weight: 600;
+  cursor: pointer; transition: background .15s;
+}
+.send-btn:hover { background: var(--navy-light); }
+
+/* Scenario cards */
+.scenario-card {
+  background: var(--surface); border: 1.5px solid var(--border);
+  border-radius: 10px; padding: 14px; cursor: pointer;
+  transition: all .15s; margin-bottom: 10px;
+}
+.scenario-card:hover { border-color: var(--navy); }
+.scenario-card.active { border-color: var(--gold); background: #fffbeb; }
+.scenario-title { font-size: 12px; font-weight: 700; color: var(--navy); margin-bottom: 4px; }
+.scenario-desc { font-size: 11px; color: var(--text-muted); line-height: 1.4; }
+.scenario-badge {
+  display: inline-block; font-size: 10px; padding: 2px 8px;
+  border-radius: 10px; margin-bottom: 6px; font-weight: 600;
+}
+.scenario-badge.green { background: #dcfce7; color: var(--green); }
+.scenario-badge.amber { background: #fef3c7; color: var(--amber); }
+.scenario-badge.red { background: #fee2e2; color: var(--red); }
+
+.context-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 10px; padding: 14px; margin-bottom: 12px;
+}
+.context-title { font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 10px; }
+.context-row { display: flex; justify-content: space-between; font-size: 12px; padding: 4px 0; border-bottom: 1px solid var(--border); }
+.context-row:last-child { border: none; }
+.context-key { color: var(--text-muted); }
+.context-val { font-weight: 600; }
+.context-val.green { color: var(--green); }
+.context-val.red { color: var(--red); }
+.context-val.amber { color: var(--amber); }
+
+/* Fraud dashboard */
+.fraud-alerts { display: flex; flex-direction: column; gap: 12px; }
+.fraud-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+  padding: 16px; border-left: 4px solid;
+}
+.fraud-card.critical { border-left-color: var(--red); }
+.fraud-card.high { border-left-color: var(--amber); }
+.fraud-card.medium { border-left-color: var(--blue); }
+.fraud-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+.fraud-title { font-size: 13px; font-weight: 700; }
+.fraud-score {
+  padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 700;
+}
+.fraud-score.critical { background: #fee2e2; color: var(--red); }
+.fraud-score.high { background: #fef3c7; color: var(--amber); }
+.fraud-meta { font-size: 12px; color: var(--text-muted); display: flex; gap: 16px; margin-bottom: 12px; }
+.fraud-actions { display: flex; gap: 8px; }
+.btn-sm {
+  padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 600;
+  cursor: pointer; border: 1.5px solid; transition: all .15s;
+}
+.btn-danger { background: var(--red); color: #fff; border-color: var(--red); }
+.btn-outline { background: transparent; color: var(--navy); border-color: var(--border); }
+.btn-outline:hover { border-color: var(--navy); }
+.btn-primary { background: var(--navy); color: #fff; border-color: var(--navy); }
+
+/* Compliance */
+.aml-flow { display: flex; flex-direction: column; gap: 12px; }
+.aml-step {
+  display: flex; align-items: flex-start; gap: 12px; padding: 14px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+}
+.aml-step-num {
+  width: 28px; height: 28px; border-radius: 50%; display: flex;
+  align-items: center; justify-content: center; font-size: 12px;
+  font-weight: 700; flex-shrink: 0;
+}
+.aml-step-num.done { background: #dcfce7; color: var(--green); }
+.aml-step-num.warn { background: #fef3c7; color: var(--amber); }
+.aml-step-num.pending { background: var(--border); color: var(--text-muted); }
+.aml-step-body { flex: 1; }
+.aml-step-title { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+.aml-step-detail { font-size: 12px; color: var(--text-muted); line-height: 1.4; }
+
+/* Toast */
+.toast {
+  position: fixed; bottom: 24px; right: 24px; z-index: 9999;
+  background: var(--navy); color: #fff; padding: 12px 20px; border-radius: 10px;
+  font-size: 13px; font-weight: 500; display: none;
+  animation: slideUp .3s ease;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+}
+@keyframes slideUp { from{transform:translateY(20px);opacity:0} to{transform:translateY(0);opacity:1} }
+
+/* Scrollbars */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+.pill {
+  display: inline-block; padding: 2px 8px; border-radius: 10px;
+  font-size: 11px; font-weight: 600;
+}
+.pill.green { background: #dcfce7; color: var(--green); }
+.pill.red { background: #fee2e2; color: var(--red); }
+.pill.amber { background: #fef3c7; color: var(--amber); }
+.pill.blue { background: #dbeafe; color: var(--blue); }
+
+.txn-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.txn-table th { text-align: left; padding: 8px 10px; background: #f8fafc; color: var(--text-muted); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .3px; }
+.txn-table td { padding: 9px 10px; border-top: 1px solid var(--border); }
+.txn-table tr:hover td { background: #f8fafc; }
+
+.demo-mode-bar {
+  background: linear-gradient(90deg, #7c3aed, #4f46e5);
+  color: #fff; text-align: center; font-size: 12px; padding: 6px;
+  font-weight: 500; letter-spacing: .3px;
+}
+.demo-mode-bar a { color: #c4b5fd; text-decoration: none; }
+
+.onboarding-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+  display: flex; align-items: center; justify-content: center; z-index: 500;
+}
+.onboarding-card {
+  background: #fff; border-radius: 16px; padding: 32px;
+  max-width: 500px; width: 90%;
+}
+.onboarding-step { display: none; }
+.onboarding-step.active { display: block; }
+.onboarding-title { font-size: 22px; font-weight: 800; color: var(--navy); margin-bottom: 8px; }
+.onboarding-desc { font-size: 14px; color: var(--text-muted); margin-bottom: 24px; line-height: 1.6; }
+.onboarding-input {
+  width: 100%; padding: 10px 14px; border: 1.5px solid var(--border);
+  border-radius: 8px; font-size: 14px; margin-bottom: 12px; outline: none;
+}
+.onboarding-input:focus { border-color: var(--navy); }
+.onboarding-btn {
+  width: 100%; padding: 12px; background: var(--navy); color: #fff;
+  border: none; border-radius: 8px; font-size: 15px; font-weight: 600;
+  cursor: pointer; margin-top: 8px;
+}
+.progress-dots { display: flex; gap: 8px; margin-bottom: 24px; }
+.progress-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border); }
+.progress-dot.active { background: var(--navy); }
+</style>
+</head>
+<body>
+
+<!-- Login Screen -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-bank-logo" id="login-logo">🏦</div>
+    <div class="login-bank-name" id="login-bank-name">Sahyadri Cooperative Bank</div>
+    <div class="login-sub">Powered by OneAI Platform</div>
+    <div class="login-divider">Staff Login</div>
+    <input class="login-input" id="login-email" type="email" placeholder="Staff Email" value="priya.sharma@scbank.in">
+    <input class="login-input" type="password" placeholder="Password" value="••••••••">
+    <button class="login-btn" onclick="doLogin()">Sign In →</button>
+    <div class="login-note">Demo credentials pre-filled · No real data used</div>
+    <div class="login-badge">🔒 Demo Environment · All data is synthetic</div>
+  </div>
+</div>
+
+<!-- Onboarding Wizard -->
+<div class="onboarding-overlay" id="onboarding" style="display:none">
+  <div class="onboarding-card">
+    <div class="progress-dots">
+      <div class="progress-dot active" id="dot-1"></div>
+      <div class="progress-dot" id="dot-2"></div>
+      <div class="progress-dot" id="dot-3"></div>
+    </div>
+
+    <div class="onboarding-step active" id="step-1">
+      <div class="onboarding-title">Welcome to OneAI 👋</div>
+      <div class="onboarding-desc">Let's personalise this demo for your bank. What is the name of your cooperative bank?</div>
+      <input class="onboarding-input" id="ob-bank-name" placeholder="e.g. Saraswat Cooperative Bank" value="">
+      <input class="onboarding-input" id="ob-bank-city" placeholder="Headquarters city (e.g. Pune)">
+      <button class="onboarding-btn" onclick="obNext(1)">Continue →</button>
+    </div>
+
+    <div class="onboarding-step" id="step-2">
+      <div class="onboarding-title">Your Role</div>
+      <div class="onboarding-desc">This helps us show the most relevant AI agents for you.</div>
+      <select class="onboarding-input" id="ob-role">
+        <option>Branch Manager</option>
+        <option>Relationship Manager</option>
+        <option>Compliance Officer</option>
+        <option>Chief Risk Officer</option>
+        <option>Operations Head</option>
+        <option>Managing Director</option>
+      </select>
+      <input class="onboarding-input" id="ob-name" placeholder="Your name">
+      <button class="onboarding-btn" onclick="obNext(2)">Continue →</button>
+    </div>
+
+    <div class="onboarding-step" id="step-3">
+      <div class="onboarding-title">Key Challenges 🎯</div>
+      <div class="onboarding-desc">Which areas would you most like OneAI to help with? (We'll prioritise these in the demo.)</div>
+      <select class="onboarding-input" id="ob-focus">
+        <option>Loan processing speed (currently 3-7 days)</option>
+        <option>AML/Compliance workload (manual STR filing)</option>
+        <option>Fraud detection (reactive, not real-time)</option>
+        <option>Customer service turnaround time</option>
+        <option>Staff productivity & knowledge access</option>
+      </select>
+      <button class="onboarding-btn" onclick="obFinish()">Launch My Demo →</button>
+    </div>
+  </div>
+</div>
+
+<!-- App -->
+<div id="app">
+  <div class="demo-mode-bar">
+    🎯 Demo Mode — <span id="header-bank-pill">Sahyadri Cooperative Bank</span> · All data is synthetic · <a href="#">Request Full Deployment →</a>
+  </div>
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-logo">One<span>AI</span></div>
+    <div class="header-bank">Bank: <strong id="header-bank-name">Sahyadri Cooperative Bank</strong></div>
+    <div class="header-spacer"></div>
+    <div class="header-user">
+      <span style="font-size:13px;color:rgba(255,255,255,.6)">🔴 3 alerts</span>
+      <div class="avatar" id="header-avatar">PS</div>
+      <span id="header-user-name">Priya Sharma</span>
+      <span style="font-size:11px;color:rgba(255,255,255,.5)" id="header-user-role">Branch Manager</span>
+    </div>
+  </div>
+
+  <div class="app-body">
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <div class="sidebar-section">
+        <div class="sidebar-label">Overview</div>
+        <div class="nav-item active" onclick="showPage('dashboard')">
+          <span class="icon">📊</span> Dashboard
+        </div>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-label">AI Agents</div>
+        <div class="nav-item" onclick="showPage('rm')">
+          <span class="icon">🤝</span> RM AI
+          <span class="nav-badge amber">2</span>
+        </div>
+        <div class="nav-item" onclick="showPage('compliance')">
+          <span class="icon">⚖️</span> Compliance AI
+          <span class="nav-badge">1</span>
+        </div>
+        <div class="nav-item" onclick="showPage('fraud')">
+          <span class="icon">🛡️</span> Fraud AI
+          <span class="nav-badge">3</span>
+        </div>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-label">Analytics</div>
+        <div class="nav-item" onclick="showPage('analytics')">
+          <span class="icon">📈</span> Reports
+        </div>
+        <div class="nav-item" onclick="showPage('settings')">
+          <span class="icon">⚙️</span> Settings
+        </div>
+      </div>
+      <div class="sidebar-footer">
+        OneAI v1.0.0 · Pilot<br>
+        <span style="color:rgba(255,255,255,.6)">Anthropic Claude Sonnet</span>
+      </div>
+    </div>
+
+    <!-- Main -->
+    <div class="main">
+
+      <!-- Dashboard -->
+      <div class="page active" id="page-dashboard">
+        <div class="page-title">Good morning, <span id="dash-name">Priya</span> 👋</div>
+        <div class="page-sub" id="dash-bank-sub">Sahyadri Cooperative Bank · Branch Manager Dashboard · Today is <span id="today-date"></span></div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <span class="stat-icon">📋</span>
+            <div class="stat-label">Loan Applications</div>
+            <div class="stat-value">14</div>
+            <div class="stat-delta up">↑ 3 pending AI review</div>
+          </div>
+          <div class="stat-card">
+            <span class="stat-icon">⚠️</span>
+            <div class="stat-label">AML Alerts</div>
+            <div class="stat-value">7</div>
+            <div class="stat-delta down">↑ 2 need STR filing</div>
+          </div>
+          <div class="stat-card">
+            <span class="stat-icon">🛡️</span>
+            <div class="stat-label">Fraud Alerts</div>
+            <div class="stat-value">3</div>
+            <div class="stat-delta down">2 CRITICAL · ₹14.7L at risk</div>
+          </div>
+          <div class="stat-card">
+            <span class="stat-icon">⏱️</span>
+            <div class="stat-label">Avg. Loan Time</div>
+            <div class="stat-value">4.2h</div>
+            <div class="stat-delta up">↓ Was 4 days (OneAI)</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">🔔 Live Alerts</div>
+            <div class="alert-item">
+              <div class="alert-dot red"></div>
+              <div>
+                <div class="alert-text"><strong>Fraud AI:</strong> Velocity anomaly detected — ACC005001 · ₹4.95L in 30 min</div>
+                <div class="alert-time">2 minutes ago · Requires immediate action</div>
+              </div>
+            </div>
+            <div class="alert-item">
+              <div class="alert-dot red"></div>
+              <div>
+                <div class="alert-text"><strong>Compliance AI:</strong> Sub-threshold structuring — Priya Ventures · ₹9.8L cash deposit</div>
+                <div class="alert-time">18 minutes ago · STR draft ready</div>
+              </div>
+            </div>
+            <div class="alert-item">
+              <div class="alert-dot amber"></div>
+              <div>
+                <div class="alert-text"><strong>RM AI:</strong> Loan application due today — Rajesh Mehta · ₹5L Business Loan</div>
+                <div class="alert-time">1 hour ago · Eligibility: ✅ Pre-approved</div>
+              </div>
+            </div>
+            <div class="alert-item">
+              <div class="alert-dot blue"></div>
+              <div>
+                <div class="alert-text"><strong>Operations AI:</strong> 3 NACH mandates failed · Auto-retry scheduled</div>
+                <div class="alert-time">3 hours ago · Monitoring</div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">⚡ Quick Actions</div>
+            <div class="quick-action-grid">
+              <div class="quick-action" onclick="showPage('rm');loadScenario('rm',0)">
+                <div class="qa-icon">🤝</div>
+                <div class="qa-label">Assess Loan</div>
+              </div>
+              <div class="quick-action" onclick="showPage('compliance');loadScenario('compliance',0)">
+                <div class="qa-icon">⚖️</div>
+                <div class="qa-label">AML Scan</div>
+              </div>
+              <div class="quick-action" onclick="showPage('fraud');loadScenario('fraud',0)">
+                <div class="qa-icon">🚨</div>
+                <div class="qa-label">Review Fraud Alert</div>
+              </div>
+              <div class="quick-action" onclick="showPage('rm');loadScenario('rm',1)">
+                <div class="qa-icon">📞</div>
+                <div class="qa-label">Collections AI</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RM AI Page -->
+      <div class="page" id="page-rm">
+        <div class="page-title">🤝 RM AI — Relationship Manager Assistant</div>
+        <div class="page-sub">Handles customer lookups, loan eligibility, collections, and merchant analytics in seconds.</div>
+        <div class="chat-layout">
+          <div class="chat-sidebar">
+            <div style="font-size:11px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px;">Demo Scenarios</div>
+            <div class="scenario-card active" id="rm-sc-0" onclick="loadScenario('rm',0)">
+              <span class="scenario-badge green">LOAN</span>
+              <div class="scenario-title">Loan Eligibility Assessment</div>
+              <div class="scenario-desc">Rajesh Mehta walks in requesting ₹5L business loan for medical equipment</div>
+            </div>
+            <div class="scenario-card" id="rm-sc-1" onclick="loadScenario('rm',1)">
+              <span class="scenario-badge amber">COLLECTIONS</span>
+              <div class="scenario-title">Overdue Account Follow-up</div>
+              <div class="scenario-desc">EMI overdue 45 days · Auto-generate collection script + next action</div>
+            </div>
+            <div class="context-card" id="rm-context-card" style="display:none">
+              <div class="context-title">Customer Profile</div>
+              <div id="rm-context-body"></div>
+            </div>
+          </div>
+          <div class="chat-main">
+            <div class="chat-window">
+              <div class="chat-header">
+                <div class="agent-avatar rm">🤝</div>
+                <div>
+                  <div class="agent-name">RM AI</div>
+                  <div class="agent-status"><span class="status-dot"></span> Online · Claude Sonnet</div>
+                </div>
+              </div>
+              <div class="messages" id="rm-messages">
+                <div class="msg ai">
+                  <div class="msg-avatar ai">AI</div>
+                  <div class="msg-body">
+                    <div class="msg-bubble">Namaste! I'm RM AI, your relationship management assistant. I have real-time access to CBS, customer profiles, credit scores, and loan history. How can I help you today?</div>
+                    <div class="msg-time">Just now</div>
+                  </div>
+                </div>
+              </div>
+              <div class="chat-input-area">
+                <textarea class="chat-input" id="rm-input" rows="1" placeholder="Ask RM AI anything about a customer, loan, or account..."></textarea>
+                <button class="send-btn" onclick="sendRmMessage()">Send</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Compliance AI Page -->
+      <div class="page" id="page-compliance">
+        <div class="page-title">⚖️ Compliance AI — AML & Regulatory Assistant</div>
+        <div class="page-sub">Automates AML screening, PEP checks, STR drafting and FEMA compliance across all transactions.</div>
+        <div class="chat-layout">
+          <div class="chat-sidebar">
+            <div style="font-size:11px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px;">Demo Scenarios</div>
+            <div class="scenario-card active" id="compliance-sc-0" onclick="loadScenario('compliance',0)">
+              <span class="scenario-badge red">AML</span>
+              <div class="scenario-title">Sub-threshold Cash Structuring</div>
+              <div class="scenario-desc">Priya Ventures deposits ₹9.8L cash across 4 accounts — possible structuring</div>
+            </div>
+            <div class="scenario-card" id="compliance-sc-1" onclick="loadScenario('compliance',1)">
+              <span class="scenario-badge amber">PEP</span>
+              <div class="scenario-title">PEP Sanction Screening</div>
+              <div class="scenario-desc">New customer — enhanced due diligence required before account opening</div>
+            </div>
+          </div>
+          <div class="chat-main">
+            <div class="chat-window">
+              <div class="chat-header">
+                <div class="agent-avatar compliance">⚖️</div>
+                <div>
+                  <div class="agent-name">Compliance AI</div>
+                  <div class="agent-status"><span class="status-dot"></span> Online · RBI/PMLA compliant</div>
+                </div>
+              </div>
+              <div class="messages" id="compliance-messages">
+                <div class="msg ai">
+                  <div class="msg-avatar ai">AI</div>
+                  <div class="msg-body">
+                    <div class="msg-bubble">Hello! I'm Compliance AI. I can perform AML scans, PEP checks against UN/OFAC/RBI lists, screen for FEMA violations, and auto-draft STRs (Suspicious Transaction Reports) for RBI filing. What would you like me to review?</div>
+                    <div class="msg-time">Just now</div>
+                  </div>
+                </div>
+              </div>
+              <div class="chat-input-area">
+                <textarea class="chat-input" id="compliance-input" rows="1" placeholder="Describe a transaction or customer to scan..."></textarea>
+                <button class="send-btn" onclick="sendComplianceMessage()">Send</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Fraud AI Page -->
+      <div class="page" id="page-fraud">
+        <div class="page-title">🛡️ Fraud AI — Real-time Fraud Intelligence</div>
+        <div class="page-sub">Live fraud scoring, velocity anomaly detection, graph analysis, and automated case management.</div>
+
+        <div class="grid-2" style="margin-bottom:20px">
+          <div class="card">
+            <div class="card-title">⚡ Live Fraud Score Monitor</div>
+            <table class="txn-table">
+              <tr><th>Account</th><th>Amount</th><th>Risk</th><th>Score</th></tr>
+              <tr><td><strong>ACC005001</strong><br><span style="font-size:11px;color:var(--text-muted)">Vikram Enterprises</span></td><td>₹4.95L<br><span style="font-size:11px;color:var(--text-muted)">5 txns/30 min</span></td><td><span class="pill red">CRITICAL</span></td><td><strong style="color:var(--red)">94/100</strong></td></tr>
+              <tr><td><strong>ACC002019</strong><br><span style="font-size:11px;color:var(--text-muted)">Priya Ventures</span></td><td>₹9.8L<br><span style="font-size:11px;color:var(--text-muted)">Cash deposit</span></td><td><span class="pill amber">HIGH</span></td><td><strong style="color:var(--amber)">78/100</strong></td></tr>
+              <tr><td><strong>ACC007834</strong><br><span style="font-size:11px;color:var(--text-muted)">Amit Traders</span></td><td>₹1.2L<br><span style="font-size:11px;color:var(--text-muted)">NEFT</span></td><td><span class="pill blue">MEDIUM</span></td><td><strong style="color:var(--blue)">52/100</strong></td></tr>
+            </table>
+          </div>
+          <div class="card">
+            <div class="card-title">📊 Fraud Stats (This Week)</div>
+            <div class="context-row" style="border:none;padding:8px 0"><div class="context-key">Transactions Screened</div><div class="context-val">1,247</div></div>
+            <div class="context-row" style="border:none;padding:8px 0"><div class="context-key">Alerts Generated</div><div class="context-val amber">14</div></div>
+            <div class="context-row" style="border:none;padding:8px 0"><div class="context-key">Amount Protected</div><div class="context-val green">₹28.4L</div></div>
+            <div class="context-row" style="border:none;padding:8px 0"><div class="context-key">False Positive Rate</div><div class="context-val green">2.1%</div></div>
+            <div class="context-row" style="border:none;padding:8px 0"><div class="context-key">Cases Auto-Created</div><div class="context-val">6</div></div>
+          </div>
+        </div>
+
+        <div style="font-size:13px;font-weight:700;color:var(--navy);margin-bottom:12px;">🚨 Active Fraud Cases</div>
+        <div class="fraud-alerts">
+          <div class="fraud-card critical">
+            <div class="fraud-header">
+              <div>
+                <div class="fraud-title">Velocity Anomaly — Account ACC005001</div>
+                <div class="fraud-meta">
+                  <span>👤 Vikram Enterprises</span>
+                  <span>💰 ₹4.95L · 5 transactions</span>
+                  <span>⏱ 32 minutes ago</span>
+                </div>
+              </div>
+              <span class="fraud-score critical">Score: 94 · CRITICAL</span>
+            </div>
+            <div style="font-size:12px;color:var(--text-muted);margin-bottom:12px;line-height:1.5">
+              <strong>Pattern detected:</strong> 5 rapid NEFT transfers (₹99K each) to Unknown Entity XYZ, followed by ₹4.95L cash withdrawal. Graph analysis shows this account is connected to 3 other flagged accounts via shared mobile number and address. Possible layering scheme.
+            </div>
+            <div class="fraud-actions">
+              <button class="btn-sm btn-danger" onclick="runFraudAI()">🤖 Run Fraud AI Analysis</button>
+              <button class="btn-sm btn-outline">Freeze Account</button>
+              <button class="btn-sm btn-outline">View Transactions</button>
+            </div>
+          </div>
+          <div class="fraud-card high">
+            <div class="fraud-header">
+              <div>
+                <div class="fraud-title">Sub-threshold Cash Structuring — Account ACC002019</div>
+                <div class="fraud-meta">
+                  <span>👤 Priya Ventures Pvt Ltd</span>
+                  <span>💰 ₹9.8L cash</span>
+                  <span>⏱ 18 minutes ago</span>
+                </div>
+              </div>
+              <span class="fraud-score high">Score: 78 · HIGH</span>
+            </div>
+            <div style="font-size:12px;color:var(--text-muted);margin-bottom:12px;line-height:1.5">
+              <strong>Pattern detected:</strong> 4 cash deposits of ₹2.45L each (below ₹10L CTR threshold) within 6 hours across different branches. Customer declared occupation: "Housewife". Income inconsistency flagged. Director linked to PEP list.
+            </div>
+            <div class="fraud-actions">
+              <button class="btn-sm btn-primary" onclick="showToast('STR auto-drafted by Compliance AI. Review in Compliance module.')">View STR Draft</button>
+              <button class="btn-sm btn-outline">Escalate to CO</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Fraud AI Chat Panel -->
+        <div id="fraud-ai-panel" style="display:none;margin-top:20px">
+          <div class="chat-window" style="height:400px">
+            <div class="chat-header">
+              <div class="agent-avatar fraud">🛡️</div>
+              <div>
+                <div class="agent-name">Fraud AI · Case FC-2024-0891</div>
+                <div class="agent-status"><span class="status-dot"></span> Analysing ACC005001</div>
+              </div>
+            </div>
+            <div class="messages" id="fraud-messages"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Analytics Page (simple) -->
+      <div class="page" id="page-analytics">
+        <div class="page-title">📈 Reports & Analytics</div>
+        <div class="page-sub">AI-generated reports on loan portfolio, compliance posture, and fraud trends.</div>
+        <div class="card" style="padding:40px;text-align:center;color:var(--text-muted)">
+          <div style="font-size:48px;margin-bottom:16px">📊</div>
+          <div style="font-size:16px;font-weight:700;color:var(--navy);margin-bottom:8px">Full Analytics in Production Deployment</div>
+          <div style="font-size:13px;line-height:1.6">This demo shows core agent capabilities. The full deployment includes loan portfolio analytics, compliance dashboards, fraud trend reports, and AI-generated executive summaries.</div>
+          <button class="btn-sm btn-primary" style="margin-top:20px;padding:10px 24px;font-size:13px" onclick="showToast('Deployment team will reach out within 24 hours.')">Request Full Deployment</button>
+        </div>
+      </div>
+
+      <!-- Settings Page (simple) -->
+      <div class="page" id="page-settings">
+        <div class="page-title">⚙️ Settings</div>
+        <div class="page-sub">Configure agents, permissions, and integrations.</div>
+        <div class="card" style="padding:40px;text-align:center;color:var(--text-muted)">
+          <div style="font-size:48px;margin-bottom:16px">⚙️</div>
+          <div style="font-size:16px;font-weight:700;color:var(--navy);margin-bottom:8px">Configurable in Production</div>
+          <div style="font-size:13px;line-height:1.6">Production deployment includes agent configuration, CBS/core-banking integration, RBI-compliant audit settings, role permissions, and custom system prompts for your bank's policies.</div>
+        </div>
+      </div>
+
+    </div><!-- /main -->
+  </div><!-- /app-body -->
+</div><!-- /app -->
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── Config ───────────────────────────────────────────────────────────────────
+let BANK_NAME = 'Sahyadri Cooperative Bank';
+let USER_NAME = 'Priya Sharma';
+let USER_ROLE = 'Branch Manager';
+let USER_INITIALS = 'PS';
+let OB_STEP = 1;
+
+// Read URL params for bank customisation
+const params = new URLSearchParams(location.search);
+if (params.get('bank')) BANK_NAME = params.get('bank');
+if (params.get('user')) USER_NAME = params.get('user');
+
+// ─── Login ────────────────────────────────────────────────────────────────────
+function doLogin() {
+  const email = document.getElementById('login-email').value;
+  document.getElementById('login-screen').style.opacity = '0';
+  document.getElementById('login-screen').style.transition = 'opacity .3s';
+  setTimeout(() => {
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('onboarding').style.display = 'flex';
+  }, 300);
+}
+
+// ─── Onboarding Wizard ────────────────────────────────────────────────────────
+function obNext(step) {
+  if (step === 1) {
+    const bankName = document.getElementById('ob-bank-name').value.trim();
+    if (bankName) BANK_NAME = bankName;
+  }
+  document.getElementById('step-' + step).classList.remove('active');
+  document.getElementById('dot-' + step).classList.remove('active');
+  document.getElementById('step-' + (step + 1)).classList.add('active');
+  document.getElementById('dot-' + (step + 1)).classList.add('active');
+}
+
+function obFinish() {
+  const bankName = document.getElementById('ob-bank-name').value.trim() || BANK_NAME;
+  const userName = document.getElementById('ob-name').value.trim() || USER_NAME;
+  const userRole = document.getElementById('ob-role').value;
+
+  BANK_NAME = bankName;
+  USER_NAME = userName || 'Demo User';
+  USER_ROLE = userRole;
+  USER_INITIALS = USER_NAME.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase();
+
+  // Apply to UI
+  document.getElementById('header-bank-name').textContent = BANK_NAME;
+  document.getElementById('header-bank-pill').textContent = BANK_NAME;
+  document.getElementById('header-user-name').textContent = USER_NAME;
+  document.getElementById('header-user-role').textContent = USER_ROLE;
+  document.getElementById('header-avatar').textContent = USER_INITIALS;
+  document.getElementById('login-bank-name').textContent = BANK_NAME;
+  document.getElementById('dash-name').textContent = USER_NAME.split(' ')[0];
+  document.getElementById('dash-bank-sub').innerHTML = BANK_NAME + ' · ' + USER_ROLE + ' Dashboard · Today is <span id="today-date"></span>';
+
+  document.getElementById('onboarding').style.display = 'none';
+  document.getElementById('app').classList.add('visible');
+  document.getElementById('today-date').textContent = new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+
+  showToast('Welcome to OneAI, ' + USER_NAME.split(' ')[0] + '! 🎉');
+  loadScenario('rm', 0);
+}
+
+// ─── Navigation ───────────────────────────────────────────────────────────────
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  event?.currentTarget?.classList.add('active');
+}
+
+// ─── Toast ────────────────────────────────────────────────────────────────────
+function showToast(msg, duration = 3500) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  setTimeout(() => { t.style.display = 'none'; }, duration);
+}
+
+// ─── Chat helpers ─────────────────────────────────────────────────────────────
+function addMsg(containerId, role, html, delay = 0) {
+  return new Promise(resolve => setTimeout(() => {
+    const container = document.getElementById(containerId);
+    const div = document.createElement('div');
+    div.className = 'msg ' + role;
+    const initials = role === 'ai' ? 'AI' : USER_INITIALS;
+    div.innerHTML = `
+      <div class="msg-avatar ${role}">${initials}</div>
+      <div class="msg-body">
+        <div class="msg-bubble">${html}</div>
+        <div class="msg-time">${getTime()}</div>
+      </div>`;
+    container.appendChild(div);
+    container.scrollTop = container.scrollHeight;
+    resolve();
+  }, delay));
+}
+
+function addThinking(containerId) {
+  const container = document.getElementById(containerId);
+  const div = document.createElement('div');
+  div.className = 'msg ai';
+  div.id = containerId + '-thinking';
+  div.innerHTML = `
+    <div class="msg-avatar ai">AI</div>
+    <div class="msg-body">
+      <div class="thinking">
+        <div class="thinking-dots">
+          <div class="thinking-dot"></div><div class="thinking-dot"></div><div class="thinking-dot"></div>
+        </div>
+        <span class="thinking-label">Reasoning & calling tools…</span>
+      </div>
+    </div>`;
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+}
+
+function removeThinking(containerId) {
+  const el = document.getElementById(containerId + '-thinking');
+  if (el) el.remove();
+}
+
+function toolCall(tool, input, output) {
+  return `
+    <div class="tool-call">
+      <div class="tool-call-header">⚙️ Tool: <code>${tool}</code></div>
+      <div class="tool-call-body">${input}</div>
+    </div>
+    <div class="tool-result">
+      <div class="tool-result-header">✅ Result</div>
+      <div class="tool-result-body">${output}</div>
+    </div>`;
+}
+
+function getTime() {
+  return new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+}
+
+// ─── RM AI Scenarios ──────────────────────────────────────────────────────────
+const RM_SCENARIOS = [
+  {
+    userMsg: 'Rajesh Kumar Mehta is here for a ₹5 lakh business loan for medical equipment. Can you pull his profile and check if we can sanction?',
+    context: {
+      'Name': 'Rajesh Kumar Mehta',
+      'A/C No.': 'SB-ACC-001234',
+      'Segment': 'AFFLUENT',
+      'Credit Score': '<span class="context-val green">742 — GOOD</span>',
+      'Existing Loan': '₹18L Home Loan (Active)',
+      'Savings Balance': '₹2.42L',
+      'Relationship Since': '2019 · 5 years',
+    },
+    steps: [
+      { delay: 500, role: 'ai', html: toolCall('customer_lookup', 'mobile: 9876543210', 'Customer: Rajesh Kumar Mehta | CID: CUS-001 | Segment: AFFLUENT | KYC: VERIFIED | PEP: No | Sanctioned: No') },
+      { delay: 2200, role: 'ai', html: toolCall('account_search', 'customer_id: CUS-001', 'Savings SB-001234: ₹2,42,000 | Home Loan HL-0892: ₹18,00,000 (EMI: ₹14,200/mo, 0 missed)') },
+      { delay: 3800, role: 'ai', html: toolCall('loan_eligibility_check', 'amount: 500000 | purpose: medical_equipment | customer_id: CUS-001', 'ELIGIBLE ✅ | FOIR: 38% (max 50%) | LTV: N/A | Credit score: 742 ≥ 700 | Max amount: ₹7,50,000 | Suggested rate: 11.5% p.a. | Tenure: 36-60 months') },
+      { delay: 5500, role: 'ai', html: `<strong>✅ Rajesh Mehta is pre-approved for a ₹5L Business Loan</strong><br><br>
+        Here's my assessment:<br><br>
+        📊 <strong>Credit Profile:</strong> Score 742 (Good) · 5 years of clean repayment history · Zero defaults<br>
+        💰 <strong>Repayment Capacity:</strong> FOIR at 38% — well within the 50% limit even with this new EMI of ~₹10,800/month<br>
+        🏥 <strong>Purpose:</strong> Medical equipment is a legitimate business asset — eligible for priority sector lending<br>
+        📋 <strong>Recommended Terms:</strong> ₹5L @ 11.5% p.a. · 48 months · EMI ₹13,044<br><br>
+        <strong>Documents needed to proceed:</strong><br>
+        • GST returns (last 2 years) · Bank statements · Equipment quotation · Business registration<br><br>
+        Shall I generate the loan application form and send it to Rajesh's email?` }
+    ]
+  },
+  {
+    userMsg: 'Suresh Patil\'s home loan EMI is overdue for 45 days. Generate a collections follow-up plan.',
+    context: {
+      'Name': 'Suresh Patil',
+      'A/C No.': 'HL-ACC-00789',
+      'Loan Amount': '₹22L Home Loan',
+      'EMI': '₹18,400/month',
+      'Overdue': '<span class="context-val red">45 Days · ₹55,200</span>',
+      'Mobile': '9823456789',
+      'Branch': 'Pune Main',
+    },
+    steps: [
+      { delay: 500, role: 'ai', html: toolCall('customer_lookup', 'account_id: HL-ACC-00789', 'Customer: Suresh Patil | CID: CUS-047 | Mobile: 9823456789 | Email: s.patil@gmail.com') },
+      { delay: 1800, role: 'ai', html: toolCall('cbs_lookup', 'account_id: HL-ACC-00789', 'Loan: ₹22,00,000 | Outstanding: ₹19,40,000 | Overdue: ₹55,200 (3 EMIs) | Days past due: 45 | NPA risk: HIGH if not cleared by Day 60') },
+      { delay: 3200, role: 'ai', html: toolCall('collection_action', 'customer_id: CUS-047 | dpd: 45 | overdue_amount: 55200', 'Recommended: Field visit + soft call | Notice: Sec 13(2) pre-notice advisable at Day 60 | Settlement offer: 10% waiver on penal interest eligible') },
+      { delay: 4800, role: 'ai', html: `<strong>📞 Collections Action Plan — Suresh Patil (45 DPD)</strong><br><br>
+        <strong>Risk Level:</strong> 🟡 HIGH — NPA classification at Day 60 (15 days away)<br><br>
+        <strong>Recommended Actions (in order):</strong><br><br>
+        1️⃣ <strong>Today:</strong> Outbound call at 10 AM — <em>Script:</em> "Suresh ji, we noticed your EMI of ₹18,400 is pending. We'd like to help you regularize it before it affects your CIBIL score. Can we discuss a payment plan?"<br><br>
+        2️⃣ <strong>If no response (Day 46-50):</strong> WhatsApp message + email with payment link<br><br>
+        3️⃣ <strong>Day 50-55:</strong> Branch visit request or field visit (Pune Main area)<br><br>
+        4️⃣ <strong>Settlement offer available:</strong> Waive ₹1,840 penal interest if full overdue cleared within 7 days<br><br>
+        <strong>Escalation trigger:</strong> Day 60 → Legal notice (Sec 13(2) SARFAESI)<br><br>
+        Shall I draft the WhatsApp message and send the payment link to 9823456789?` }
+    ]
+  }
+];
+
+let rmScenarioLoaded = -1;
+let rmTypingActive = false;
+
+function loadScenario(agent, idx) {
+  // Show page
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + agent).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+
+  if (agent === 'rm') {
+    document.querySelectorAll('[id^="rm-sc-"]').forEach(el => el.classList.remove('active'));
+    document.getElementById('rm-sc-' + idx)?.classList.add('active');
+
+    const msgs = document.getElementById('rm-messages');
+    msgs.innerHTML = `<div class="msg ai"><div class="msg-avatar ai">AI</div><div class="msg-body"><div class="msg-bubble">Namaste! I'm RM AI, your relationship management assistant. I have real-time access to CBS, customer profiles, credit scores, and loan history. How can I help you today?</div><div class="msg-time">${getTime()}</div></div></div>`;
+
+    const sc = RM_SCENARIOS[idx];
+
+    // Show context card
+    const ctxCard = document.getElementById('rm-context-card');
+    ctxCard.style.display = 'block';
+    let ctxHtml = '';
+    for (const [k, v] of Object.entries(sc.context)) {
+      ctxHtml += `<div class="context-row"><div class="context-key">${k}</div><div class="context-val">${v}</div></div>`;
+    }
+    document.getElementById('rm-context-body').innerHTML = ctxHtml;
+
+    setTimeout(() => runScenario('rm', sc), 800);
+  } else if (agent === 'compliance') {
+    document.querySelectorAll('[id^="compliance-sc-"]').forEach(el => el.classList.remove('active'));
+    document.getElementById('compliance-sc-' + idx)?.classList.add('active');
+    const sc = COMPLIANCE_SCENARIOS[idx];
+    const msgs = document.getElementById('compliance-messages');
+    msgs.innerHTML = `<div class="msg ai"><div class="msg-avatar ai">AI</div><div class="msg-body"><div class="msg-bubble">Hello! I'm Compliance AI. I can perform AML scans, PEP checks against UN/OFAC/RBI lists, screen for FEMA violations, and auto-draft STRs for RBI filing. What would you like me to review?</div><div class="msg-time">${getTime()}</div></div></div>`;
+    setTimeout(() => runScenario('compliance', sc), 800);
+  }
+}
+
+async function runScenario(agent, sc) {
+  const containerId = agent + '-messages';
+  await addMsg(containerId, 'user', sc.userMsg, 500);
+  addThinking(containerId);
+  for (const step of sc.steps) {
+    await new Promise(r => setTimeout(r, step.delay));
+    if (step === sc.steps[0]) removeThinking(containerId);
+    await addMsg(containerId, step.role, step.html, 0);
+    document.getElementById(containerId).scrollTop = 99999;
+  }
+}
+
+function sendRmMessage() {
+  const input = document.getElementById('rm-input');
+  const msg = input.value.trim();
+  if (!msg) return;
+  input.value = '';
+  const container = document.getElementById('rm-messages');
+  addMsg('rm-messages', 'user', msg);
+  addThinking('rm-messages');
+  setTimeout(() => {
+    removeThinking('rm-messages');
+    addMsg('rm-messages', 'ai', getGenericRmResponse(msg));
+  }, 2000 + Math.random() * 1500);
+}
+
+function getGenericRmResponse(msg) {
+  const lower = msg.toLowerCase();
+  if (lower.includes('loan') || lower.includes('eligible') || lower.includes('sanction'))
+    return 'I\'ll run a loan eligibility check right away. Could you provide the customer\'s account number or mobile number so I can pull their profile from CBS?';
+  if (lower.includes('balance') || lower.includes('account'))
+    return 'I can look up that account balance in real time from CBS. Please share the account number or customer ID.';
+  if (lower.includes('npa') || lower.includes('overdue') || lower.includes('collection'))
+    return 'For NPA and collections queries, I can pull the DPD history, generate a collections script, and recommend the next action per your bank\'s policy. Which account should I analyse?';
+  return 'I understand. Let me look that up from CBS and our customer database. Could you provide a customer name, account number, or mobile number to get started?';
+}
+
+// ─── Compliance AI Scenarios ──────────────────────────────────────────────────
+const COMPLIANCE_SCENARIOS = [
+  {
+    userMsg: 'Run an AML scan on Priya Ventures Pvt Ltd. They deposited ₹9.8L cash today — 4 deposits of ₹2.45L each at different branches.',
+    steps: [
+      { delay: 600, role: 'ai', html: toolCall('customer_lookup', 'name: Priya Ventures Pvt Ltd', 'Entity: Priya Ventures Pvt Ltd | CID: CUS-089 | Type: Company | Director: Priya Rajan (DOB: 1978-03-12) | GST: 27AABCP1234Z1Z5') },
+      { delay: 2000, role: 'ai', html: toolCall('aml_scan', 'customer_id: CUS-089 | amount: 980000 | type: CASH_DEPOSIT | transactions: 4', 'ALERT 🚨 | Pattern: Sub-threshold structuring (4 × ₹2.45L = ₹9.8L below ₹10L CTR limit) | Structuring score: 87/100 | Income inconsistency: HIGH (declared income ₹3.6L/yr vs ₹9.8L single day cash) | Risk: CRITICAL') },
+      { delay: 3600, role: 'ai', html: toolCall('pep_check', 'name: Priya Rajan | dob: 1978-03-12', 'PEP Status: MATCH FOUND ⚠️ | Source: State Government Employee List | Relative of: Shri Ram Rajan (Former MLA, Nashik) | Category: Politically Exposed (Relative) | Enhanced DD: REQUIRED') },
+      { delay: 5000, role: 'ai', html: `<strong>🚨 HIGH RISK — AML Alert Confirmed</strong><br><br>
+        <strong>Findings:</strong><br>
+        1. <span style="color:var(--red)">⚠️ Sub-threshold structuring detected</span> — 4 cash deposits totalling ₹9.8L, each just below the ₹10L CTR filing threshold. Classic layering pattern.<br>
+        2. <span style="color:var(--red)">⚠️ Income inconsistency</span> — Declared annual income ₹3.6L; depositing nearly 3× annual income in one day<br>
+        3. <span style="color:var(--amber)">⚠️ PEP nexus</span> — Director Priya Rajan is a relative of former MLA Ram Rajan. Enhanced Due Diligence mandatory under PMLA 2002<br><br>
+        <strong>Required Actions:</strong><br>
+        ✅ STR (Suspicious Transaction Report) must be filed with FIU-IND within <strong>7 days</strong><br>
+        ✅ File CTR for cumulative ₹9.8L on same business day<br>
+        ✅ Initiate Enhanced KYC — source of funds documentation<br>
+        ✅ Flag account for 60-day enhanced monitoring<br><br>
+        <strong>I've auto-drafted the STR.</strong> Shall I send it for your review and filing?` }
+    ]
+  },
+  {
+    userMsg: 'A new HNI customer wants to open a current account. Name: Mohammad Tariq Al-Rashidi. Net worth declared at ₹12 crores. Do a full PEP screening.',
+    steps: [
+      { delay: 600, role: 'ai', html: toolCall('pep_check', 'name: Mohammad Tariq Al-Rashidi', 'Screening databases: UN Sanctions, OFAC SDN, RBI defaulters, EU Consolidated List, Interpol Red Notice | Result: NO DIRECT MATCH | Name variant check: Clear | Country risk: UAE (Medium)') },
+      { delay: 2000, role: 'ai', html: toolCall('aml_scan', 'customer_id: NEW | nationality: UAE | net_worth: 12000000', 'Risk score: 44/100 (MEDIUM) | Country: UAE — FATF grey-listed June 2022, removed Feb 2024 | Enhanced monitoring: RECOMMENDED | Source of funds: Required for HNI') },
+      { delay: 3400, role: 'ai', html: `<strong>✅ Cleared — Medium Risk · Enhanced Due Diligence Required</strong><br><br>
+        <strong>Screening Summary:</strong><br>
+        ✅ No matches on UN/OFAC/RBI/Interpol lists<br>
+        ✅ No adverse media found<br>
+        🟡 Country of origin (UAE) removed from FATF greylist Feb 2024 — residual monitoring recommended<br>
+        🟡 Net worth ₹12Cr — requires source of funds documentation<br><br>
+        <strong>For account opening, please collect:</strong><br>
+        • Passport + UAE residence visa + Indian PAN/Aadhaar<br>
+        • Source of funds declaration + last 2 years' bank statements<br>
+        • Business registration (if current account)<br>
+        • Annual review schedule: Every 12 months (Medium risk profile)<br><br>
+        Account can be opened subject to document verification. Enhanced monitoring flag will auto-apply.` }
+    ]
+  }
+];
+
+function sendComplianceMessage() {
+  const input = document.getElementById('compliance-input');
+  const msg = input.value.trim();
+  if (!msg) return;
+  input.value = '';
+  addMsg('compliance-messages', 'user', msg);
+  addThinking('compliance-messages');
+  setTimeout(() => {
+    removeThinking('compliance-messages');
+    addMsg('compliance-messages', 'ai', 'Understood. I\'ll run a full AML screening including transaction pattern analysis, PEP check against UN/OFAC/RBI lists, and income consistency check. Please provide the customer ID or account number to proceed.');
+  }, 2500);
+}
+
+// ─── Fraud AI Chat ─────────────────────────────────────────────────────────────
+async function runFraudAI() {
+  const panel = document.getElementById('fraud-ai-panel');
+  panel.style.display = 'block';
+  panel.scrollIntoView({ behavior: 'smooth' });
+
+  const msgs = document.getElementById('fraud-messages');
+  msgs.innerHTML = '';
+
+  const steps = [
+    { delay: 200, role: 'user', html: 'Analyse Account ACC005001 — 5 rapid transactions totalling ₹4.95L in 30 minutes. What\'s happening?' },
+    { delay: 800, role: 'ai', html: toolCall('velocity_anomaly_check', 'account_id: ACC005001 | window: 30min', '5 transactions in 30min | Amounts: ₹99K × 5 | All NEFT to: Unknown Entity XYZ (IFSC: HDFC0000123) | Normal pattern: 2-3 txns/day | Anomaly score: 94/100 🚨') },
+    { delay: 2400, role: 'ai', html: toolCall('graph_fraud_scan', 'account_id: ACC005001', 'Connected accounts: 3 others via shared mobile 9912345678 | Shared address: "Plot 12, MIDC Nashik" | All 3 accounts also transferred to Unknown Entity XYZ this week | Total exposed: ₹18.7L | Network risk: CRITICAL') },
+    { delay: 4000, role: 'ai', html: toolCall('fraud_score_composite', 'account_id: ACC005001', 'Composite score: 94/100 | Velocity: 98 | Network: 91 | Behavioural: 88 | Pattern match: Mule account / round-tripping | Confidence: 96%') },
+    { delay: 5600, role: 'ai', html: `<strong>🚨 CRITICAL FRAUD DETECTED — Immediate Action Required</strong><br><br>
+      <strong>Pattern:</strong> This appears to be a <strong>mule account money-laundering operation</strong><br><br>
+      📍 <strong>What happened:</strong> 5 × ₹99,000 NEFT transfers (just below ₹1L IMPS limit) to a single beneficiary ("Unknown Entity XYZ") in 30 minutes, immediately followed by ₹4.95L withdrawal attempt.<br><br>
+      🕸️ <strong>Graph analysis:</strong> ACC005001 is connected to 3 other accounts at our bank via shared mobile and address. All 4 made similar transfers this week — total exposure: <strong>₹18.7L</strong>.<br><br>
+      <strong>Recommended Actions:</strong><br>
+      🔴 <strong>FREEZE all 4 connected accounts immediately</strong><br>
+      🔴 Report to Cyber Crime portal (cybercrime.gov.in) — Mule account fraud<br>
+      🔴 File STR with FIU-IND within 24 hours<br>
+      🟡 Contact HDFC to freeze beneficiary account HDFC0000123<br>
+      🟡 Call customer for verification before any release<br><br>
+      <strong>Case ID FC-2024-0891 auto-created.</strong> Escalating to Branch Manager. Want me to draft the FIU-IND STR now?` }
+  ];
+
+  for (const step of steps) {
+    await addMsg('fraud-messages', step.role, step.html, step.delay);
+    document.getElementById('fraud-messages').scrollTop = 99999;
+  }
+}
+
+// ─── Init ─────────────────────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('today-date').textContent = new Date().toLocaleDateString('en-IN', {
+    weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+  });
+  document.getElementById('login-bank-name').textContent = BANK_NAME;
+  document.getElementById('login-logo').textContent = '🏦';
+
+  // Keyboard shortcut: Enter to login
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && document.getElementById('login-screen').style.display !== 'none') {
+      doLogin();
+    }
+  });
+});
+</script>
+</body>
+</html>

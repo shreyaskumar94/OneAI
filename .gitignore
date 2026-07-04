@@ -1,0 +1,21 @@
+# ── Secrets & generated config ──────────────────
+.env
+.env.*
+!.env.example
+keys/
+*.pem
+*.key
+
+# ── Dependencies ────────────────────────────────
+node_modules/
+
+# ── OS / editor cruft ───────────────────────────
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+
+# ── Logs ────────────────────────────────────────
+*.log
+logs/
